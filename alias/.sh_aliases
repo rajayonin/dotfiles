@@ -57,9 +57,38 @@ alias clip="xclip -selection clipboard"
 # yays, yayq, and yayr, for easily inStalling, Querying, and Removing Arch/AUR
 # packages; mainly stolen and adapted from Omarchy and ChrisTitusTech
 # TODO: PKGBUILD only if AUR package
-alias yays="yay -Slq | \
+_yays_colorize() {
+  awk '{
+    split($1, p, "/")
+    repo = p[1]
+    sgr = ""
+    if (repo == "core") sgr = "\033[31m" # red
+    else if (repo == "extra") sgr = "\033[32m" # green
+    else if (repo == "multilib") sgr = "\033[4;33m" # yellow + underline
+    else if (repo == "aur") sgr = "\033[1;33m" # yellow + bold
+    else if (repo == "cachyos") sgr = "\033[34m" # blue
+    else if (repo == "cachyos-v3") sgr = "\033[4;34m" # blue + underline
+    else if (repo == "cachyos-extra-v3") sgr = "\033[36m" # cyan
+    else if (repo == "cachyos-core-v3") sgr = "\033[4;36m" # cyan + underline
+    if (sgr != "")
+      printf "%s %s %s[%s]\033[0m\n", $1, $2, sgr, repo
+    else
+      printf "%s %s [%s]\n", $1, $2, repo
+  }'
+}
+
+# yays: pick packages from every repo (multi-select) and install them.
+# `yay -Sl` prints "repo name version"; the sed rewrites that to
+# "repo/name name [repo]" so fzf shows only "name [repo]" (--with-nth=2..)
+# while still emitting "repo/name" (--accept-nth=1) for the installer.
+alias yays="yay -Sl | \
+    sed -E 's|^([^ ]+) ([^ ]+).*|\1/\2 \2 [\1]|' | \
+    _yays_colorize | \
     fzf \
+      --ansi \
       --multi \
+      --with-nth=2.. \
+      --accept-nth=1 \
       --preview 'yay -Sii {1}' \
       --preview-label='alt-j/k: scroll; alt-b/B: toggle PKGBUILD' \
       --preview-label-pos='bottom' \
@@ -69,6 +98,7 @@ alias yays="yay -Slq | \
       --bind 'alt-B:change-preview:yay -Sii {1}' \
       --color 'pointer:green,marker:green' \
     | \
+    sed 's|^aur/||' | \
     xargs -ro yay -Sy"
 
 alias yayq="yay -Qq | \

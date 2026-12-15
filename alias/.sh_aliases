@@ -54,8 +54,9 @@ alias update-grub="grub-mkconfig -o /boot/grub/grub.cfg"
 alias clip="xclip -selection clipboard"
 
 
-# yays, yayq, and yayr, for easily inStalling, Querying, and Removing Arch/AUR
-# packages; mainly stolen and adapted from Omarchy and ChrisTitusTech
+# yays, yayu, yayq, and yayr, for easily installing, updating, querying, and
+# removing Arch/AUR packages; mainly stolen and adapted from Omarchy and
+# ChrisTitusTech
 # TODO: PKGBUILD only if AUR package
 _yays_colorize() {
   awk '{
@@ -90,10 +91,10 @@ alias yays="yay -Sl | \
       --with-nth=2.. \
       --accept-nth=1 \
       --preview 'yay -Sii {1}' \
-      --preview-label='alt-j/k: scroll; alt-b/B: toggle PKGBUILD' \
+      --preview-label='tab: select; alt-j/k: scroll; alt-b/B: toggle PKGBUILD' \
       --preview-label-pos='bottom' \
       --preview-window 'down:65%:wrap' \
-      --bind 'alt-j:preview-down,alt-k:preview-up,alt-p:toggle-preview' \
+      --bind 'tab:toggle,alt-j:preview-down,alt-k:preview-up,alt-p:toggle-preview' \
       --bind 'alt-b:change-preview:yay -Gpa {1} | tail -n +5' \
       --bind 'alt-B:change-preview:yay -Sii {1}' \
       --color 'pointer:green,marker:green' \
@@ -101,14 +102,31 @@ alias yays="yay -Sl | \
     sed 's|^aur/||' | \
     xargs -ro yay -Sy"
 
+# yayu: pick from only the AUR packages with available updates and update the
+# selected packages. `yay -Qua` lists AUR upgrades; `--aur` keeps the targets
+# AUR-only when installing them.
+alias yayu="yay -Qua --color always | \
+    fzf \
+      --ansi \
+      --multi \
+      --accept-nth=1 \
+      --preview 'yay -Sii {1}' \
+      --preview-label='tab: select; alt-j/k: scroll' \
+      --preview-label-pos='bottom' \
+      --preview-window 'down:65%:wrap' \
+      --bind 'tab:toggle,alt-j:preview-down,alt-k:preview-up' \
+      --color 'pointer:yellow,marker:yellow' \
+    | \
+    xargs -ro yay -S --aur --needed"
+
 alias yayq="yay -Qq | \
     fzf \
       --multi \
       --preview 'yay -Qq --info {1}' \
-      --preview-label='alt-j/k: scroll' \
+      --preview-label='tab: select; alt-j/k: scroll' \
       --preview-label-pos='bottom' \
       --preview-window 'down:65%:wrap' \
-      --bind 'alt-j:preview-down,alt-k:preview-up' \
+      --bind 'tab:toggle,alt-j:preview-down,alt-k:preview-up' \
       --color 'pointer:blue,marker:blue' \
     "
 
@@ -116,10 +134,10 @@ alias yayr="yay -Qqe | \
     fzf \
       --multi \
       --preview 'yay -Qi {1}' \
-      --preview-label='alt-j/k: scroll; tab: multi-select' \
+      --preview-label='tab: select; alt-j/k: scroll' \
       --preview-window 'down:65%:wrap' \
       --preview-label-pos='bottom' \
-      --bind 'alt-j:preview-down,alt-k:preview-up' \
+      --bind 'tab:toggle,alt-j:preview-down,alt-k:preview-up' \
       --color 'pointer:red,marker:red' \
     | \
     xargs -ro yay -Rns"
@@ -134,14 +152,14 @@ mkcd () {
 }
 
 # temp dir
-tempe () {
-  cd "$(mktemp -d)"
+patata () {
+  cd "$(mktemp -td patata.XXXXXXXXXX)"
   chmod -R 0700 .
-  if [[ $# -eq 1 ]]; then
-    \mkdir -p "$1"
-    cd "$1"
-    chmod -R 0700 .
-  fi
+  # if [[ $# -eq 1 ]]; then
+  #   \mkdir -p "$1"
+  #   cd "$1"
+  #   chmod -R 0700 .
+  # fi
 }
 
 
